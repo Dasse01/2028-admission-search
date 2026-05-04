@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2028 대학입학전형 시행계획 검색기 | 경기도교육청</title>
+<style>
+  :root {
+    --navy: #0D2B5E;
+    --navy2: #071A3E;
+    --gold: #C9A430;
+    --red: #D92B3A;
+    --green: #0A7A4F;
+    --bg: #F1F5F9;
+    --white: #FFFFFF;
+    --gray: #64748B;
+    --border: #E2E8F0;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "맑은 고딕", "Malgun Gothic", sans-serif; background: var(--bg); color: #1A1A2E; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--navy2) 0%, var(--navy) 100%);
+    color: white; padding: 0;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+  .header-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px 10px;
+  }
+  .header-logo {
+    display: flex; flex-direction: column;
+  }
+  .header-logo .org { font-size: 11px; color: #9FB8D8; letter-spacing: 1px; }
+  .header-logo .title { font-size: 20px; font-weight: 700; color: white; line-height: 1.2; }
+  .header-logo .sub { font-size: 12px; color: var(--gold); margin-top: 2px; }
+  .header-badge {
+    background: var(--gold); color: var(--navy2);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* Search area */
+  .search-area {
+    padding: 12px 24px 14px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+  .search-row {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+  }
+  .search-box {
+    flex: 1; min-width: 200px;
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: white; font-size: 14px; font-family: inherit;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .search-box::placeholder { color: rgba(255,255,255,0.5); }
+  .search-box:focus { border-color: var(--gold); background: rgba(255,255,255,0.18); }
+  .region-select {
+    background: rgba(255,255,255,0.12);
+    border: 1.5px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    padding: 9px 12px;
+    color: white; font-size: 13px; font-family: inherit;
+    outline: none; cursor: pointer;
+    min-width: 140px;
+  }
+  .region-select option { background: var(--navy2); color: white; }
+  .filter-btn {
+    padding: 9px 14px; border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.3);
+    background: transparent; color: rgba(255,255,255,0.85);
+    font-size: 12px; cursor: pointer; font-family: inherit;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--gold); color: var(--navy2);
+    border-color: var(--gold); font-weight: 700;
+  }
+  .reset-btn {
+    padding: 9px 14px; border-radius: 8px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .reset-btn:hover { background: rgba(255,255,255,0.15); }
+
+  /* Stats bar */
+  .stats-bar {
+    background: white; border-bottom: 1px solid var(--border);
+    padding: 10px 24px;
+    display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .stats-count { font-size: 14px; color: var(--gray); }
+  .stats-count strong { color: var(--navy); font-size: 16px; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-left: auto; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--gray); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 3px; }
+
+  /* Main content */
+  .main { padding: 20px 24px 40px; max-width: 1400px; margin: 0 auto; }
+
+  /* Region group */
+  .region-group { margin-bottom: 28px; }
+  .region-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--navy);
+  }
+  .region-name { font-size: 16px; font-weight: 700; color: var(--navy); }
+  .region-count {
+    background: var(--navy); color: var(--gold);
+    padding: 2px 8px; border-radius: 12px;
+    font-size: 12px; font-weight: 700;
+  }
+
+  /* University grid */
+  .univ-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 10px;
+  }
+
+  /* University card */
+  .univ-card {
+    background: white; border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .univ-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.12); }
+  .univ-card.hidden { display: none; }
+
+  .univ-name-row { display: flex; align-items: center; gap: 8px; }
+  .univ-name {
+    font-size: 14px; font-weight: 700; color: var(--navy);
+    flex: 1; line-height: 1.3;
+  }
+  .univ-name a { color: inherit; text-decoration: none; }
+  .univ-name a:hover { color: var(--gold); text-decoration: underline; }
+
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .link-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600;
+    text-decoration: none; cursor: pointer;
+    transition: all 0.15s; border: none;
+    white-space: nowrap;
+  }
+  .btn-iphak {
+    background: #EFF6FF; color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+  }
+  .btn-iphak:hover { background: #1D4ED8; color: white; }
+
+  .btn-plan28 {
+    background: #FEF3C7; color: #92400E;
+    border: 1px solid #FCD34D;
+  }
+  .btn-plan28:hover { background: #D97706; color: white; }
+
+  .btn-hakjong {
+    background: #F0FDF4; color: #166534;
+    border: 1px solid #86EFAC;
+  }
+  .btn-hakjong:hover { background: #16A34A; color: white; }
+
+  .btn-major {
+    background: #FDF4FF; color: #7E22CE;
+    border: 1px solid #E9D5FF;
+  }
+  .btn-major:hover { background: #9333EA; color: white; }
+
+  .no-link { color: #CBD5E1; font-size: 11px; }
+
+  /* No results */
+  .no-results {
+    text-align: center; padding: 60px 20px; color: var(--gray);
+    display: none;
+  }
+  .no-results .icon { font-size: 48px; margin-bottom: 12px; }
+  .no-results p { font-size: 16px; }
+
+  /* Footer */
+  .footer {
+    background: var(--navy2); color: #9FB8D8;
+    text-align: center; padding: 20px;
+    font-size: 12px; line-height: 1.8;
+  }
+  .footer strong { color: var(--gold); }
+
+  /* Region tags in card (for "전체" view) */
+  .region-tag {
+    display: inline-block;
+    background: var(--bg); color: var(--gray);
+    border: 1px solid var(--border);
+    padding: 1px 7px; border-radius: 10px;
+    font-size: 10px; white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .header-top { padding: 12px 16px 8px; }
+    .search-area { padding: 10px 16px 12px; }
+    .stats-bar { padding: 8px 16px; }
+    .main { padding: 14px 16px 30px; }
+    .univ-grid { grid-template-columns: 1fr; }
+    .legend { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">
+      <span class="org">경기도교육청</span>
+      <span class="title">2028 대학입학전형 시행계획 검색기</span>
+      <span class="sub">5월 2일 기준 · 214개 대학 · 경기도교육청 대입진학리더교사 콘텐츠팀 제작</span>
+    </div>
+    <div class="header-badge">2028학년도</div>
+  </div>
+  <div class="search-area">
+    <div class="search-row">
+      <input class="search-box" id="searchInput" type="text" placeholder="🔍  대학명으로 검색 (예: 고려대, 연세대, 서울대...)">
+      <select class="region-select" id="regionSelect">
+        <option value="">전체 지역</option>
+      </select>
+      <button class="filter-btn active" data-filter="all" onclick="setFilter(this,'all')">전체</button>
+      <button class="filter-btn" data-filter="plan28" onclick="setFilter(this,'plan28')">28 有</button>
+      <button class="filter-btn" data-filter="hakjong" onclick="setFilter(this,'hakjong')">학종 有</button>
+      <button class="filter-btn" data-filter="major" onclick="setFilter(this,'major')">전공 有</button>
+      <button class="reset-btn" onclick="resetAll()">초기화</button>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-count">검색 결과: <strong id="resultCount">214</strong>개 대학</div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#1D4ED8"></div>입학처</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#D97706"></div>2028 시행계획</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#16A34A"></div>학종 안내</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9333EA"></div>전공 안내</div>
+  </div>
+</div>
+
+<div class="main" id="mainContent"></div>
+<div class="no-results" id="noResults">
+  <div class="icon">🔍</div>
+  <p>검색 결과가 없습니다. 다른 키워드로 검색해보세요.</p>
+</div>
+
+<div class="footer">
+  <strong>2028 대학입학전형 시행계획 검색기</strong><br>
+  ※ 본 자료는 5월 2일 기준으로 2028 대학입학 시행계획을 정리하였습니다.<br>
+  총괄 : 경기도교육청 중등교육과 대입진학팀<br>
+  제작 : 경기도교육청 대입진학지도 리더교사 콘텐츠팀<br>
+  계하빈(가운고) · 고승준(광문고) · 김교희(이충고) · 김민재(비전고) · 김준우(안산고) · 김태중(우성고) · 김현정(별가람고) · 백미연(수리고) · 서재우(진건고)<br>
+  신선미(예당고) · 유미라(인창고) · 이나경(일산동고) · 임기홍(경기북과학고) · 정욱기(백신고) · 이신영(이매고) · 지윤미(모락고) · 이용휘(남양주다산고)
+</div>
+
+<script>
+const UNIVS = [{"name": "감리교신학대학교", "region": "서울특별시", "iphakcheo": "https://www.mtu.ac.kr/mtu/contents/view.do?mId=175", "plan28": "https://drive.google.com/file/d/1rt1bX1zW5L4wr2A2deKFwQ9o7oYmoQM5/view?usp=drive_link", "hakjong": null, "major": "https://www.mtu.ac.kr/mtu/contents/view.do?mId=344"}, {"name": "경인교육대학교", "region": "인천광역시", "iphakcheo": "https://ipsi.ginue.ac.kr/ipsi/Main.do", "plan28": "https://drive.google.com/file/d/18R0_GB77BwiDDjaFGUwcGdEQuF4yIWme/view?usp=drive_link", "hakjong": "https://ipsi.ginue.ac.kr/ipsi/CMS/Board/Board.do?mCode=MN032", "major": "https://www.ginue.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN044"}, {"name": "가톨릭관동대학교", "region": "강원특별자치도", "iphakcheo": "https://ipsi.cku.ac.kr/sites/iphak/index.do", "plan28": "https://drive.google.com/file/d/1aUEq3MMOo5fuSZJRWNIBky5CuzCH9HyI/view?usp=sharing", "hakjong": null, "major": "https://www.cku.ac.kr/cku_kr/5651/subview.do"}, {"name": "광주가톨릭대학교", "region": "전라남도", "iphakcheo": "https://admission.gjc.ac.kr/", "plan28": null, "hakjong": null, "major": null}, {"name": "광신대학교", "region": "광주광역시", "iphakcheo": "https://www.kwangshin.ac.kr/ipsi/index.do?menu_no=436", "plan28": null, "hakjong": null, "major": "https://www.kwangshin.ac.kr/home/contentsInfo.do?menu_no=479"}, {"name": "경북대학교", "region": "대구광역시", "iphakcheo": "https://ipsi1.knu.ac.kr/main/", "plan28": "https://drive.google.com/file/d/1j6mR6tLCQN4agpMZl3Ootr1-PQ1zM4Mb/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1cuCMWwlZLKQ1y32NQ8y_pWJJq_8oFZVW/view?usp=drive_link", "major": "https://www.knu.ac.kr/wbbs/wbbs/contents/index.action?menu_url=edu/school01&menu_idx=38"}, {"name": "인천가톨릭대학", "region": "인천광역시", "iphakcheo": "https://admission.iccu.ac.kr/default.php", "plan28": "https://drive.google.com/file/d/1ryqdjq1flTj_OyhKNpxqCdLDnJgEi-Kp/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "국립목포대학교", "region": "전라남도", "iphakcheo": "https://ipsi.mokpo.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/18CKYXfuz6u6EeTSUEPS9bYMMnytzBaST/view?usp=sharing", "hakjong": null, "major": "https://ipsi.mokpo.ac.kr/ipsi/909/subview.do"}, {"name": "광주교육대학교", "region": "광주광역시", "iphakcheo": "https://entrance.gnue.ac.kr/", "plan28": "https://drive.google.com/file/d/1n0lwJIq3AJp1mqGndgULgIQeo-L2kX9I/view?usp=sharing", "hakjong": "https://www.gnue.ac.kr/groups/www/download/entrance_2026_ghilla.pdf", "major": "https://www.gnue.ac.kr/index.9is?contentUid=4a9f18ab6c6b4ee6016ce14b133e3bff"}, {"name": "강서대학교", "region": "서울특별시", "iphakcheo": "https://entrance.gangseo.ac.kr/kcui/mainService", "plan28": "https://drive.google.com/file/d/13BXn1t4qF5qyin8pR9VqgFLdZQDhNhoG/view?usp=drive_link", "hakjong": null, "major": "https://entrance.gangseo.ac.kr/kcui/homeService?menuCode=MC0900"}, {"name": "강원대학교", "region": "강원특별자치도", "iphakcheo": "https://admission.kangwon.ac.kr/admission/main.do", "plan28": "https://drive.google.com/file/d/1-PRD9pRl7Rdx39glgHqTH0iBm7TVvW6E/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/15kaphtYygpM2lWgyM7rpzwgNtUafUSKQ/view?usp=drive_link", "major": "https://drive.google.com/file/d/105b0wzvr_bOpnQGm-JR4N8nk0B7oTxqs/view?usp=drive_link"}, {"name": "계명대학교", "region": "대구광역시", "iphakcheo": "https://www.gokmu.ac.kr/main.htm#none", "plan28": "https://drive.google.com/file/d/1kW2fcIv5fm6Rx_YkkiLwROSwoDB5j9Mb/view?usp=drive_link", "hakjong": "https://www.gokmu.ac.kr/guide/iphak_info.htm", "major": "https://www.kmu.ac.kr/upload/down/etc/entrance/index.html"}, {"name": "국립목포해양대", "region": "전라남도", "iphakcheo": "https://www.mmu.ac.kr/admission", "plan28": "https://drive.google.com/file/d/1ILqxc3fdJp3vgxit9S6QxXZS2KJPeSgx/view?usp=sharing", "hakjong": null, "major": "https://www.mmu.ac.kr/admission/contents/naval"}, {"name": "대구교육대학교", "region": "대구광역시", "iphakcheo": "https://admission.dnue.ac.kr/ipsi/Main.do", "plan28": "https://drive.google.com/file/d/12d76E5zz-QsHt7Bh3mFP1EzCcPF3kh7w/view?usp=sharing", "hakjong": "https://admission.dnue.ac.kr/ipsi/CMS/Board/Board.do?mCode=MN021", "major": "https://www.dnue.ac.kr/kor/CMS/UnivOrganMgr/view.do?mCode=MN056"}, {"name": "건국대학교(서울)", "region": "서울특별시", "iphakcheo": "https://enter.konkuk.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1ror2TjnYQnTAVkse27kJ6jD_4v-T5p2q/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1EmyM2K9LUADHBQRr6E-GcqxHRGhbo6M8/view?usp=drive_link", "major": "https://drive.google.com/file/d/1OeteZLvS2rOAesdFq1wxWxJlMis0iwz3/view?usp=drive_link"}, {"name": "강원대학교(강릉)", "region": "강원특별자치도", "iphakcheo": "https://iphak.gwnu.ac.kr/sites/iphak/index.do", "plan28": "https://drive.google.com/file/d/1DfvofrQtXOY2iPy1HDQu5ZNP2UUqAnQR/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/15kaphtYygpM2lWgyM7rpzwgNtUafUSKQ/view?usp=drive_link", "major": "https://iphak.kangwon.ac.kr/iphak/7638/subview.do"}, {"name": "인천대학교", "region": "인천광역시", "iphakcheo": "https://admission.inu.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1jtOdH5OuC4wL5vlLZr6dl_5Pz34L34XR/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/13TwpvmbXe2i9no9dEpEv-R7BhBz37bIC/view?usp=drive_link", "major": null}, {"name": "광주대학교", "region": "광주광역시", "iphakcheo": "https://iphak.gwangju.ac.kr/", "plan28": "https://drive.google.com/file/d/127o9FhKbsPbjDX81XlgiiigjKr0Tcfom/view?usp=drive_link", "hakjong": null, "major": "https://iphak.gwangju.ac.kr/index?d=university01"}, {"name": "국립순천대학교", "region": "전라남도", "iphakcheo": "https://www.scnu.ac.kr/iphak/main.do", "plan28": "https://drive.google.com/file/d/1i_p281hZUqgbxo8xUUH7Ki7Muft6xRwf/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1CDzclPUWu3L8yZLEBN9VWedfKWT_DLy5/view?usp=drive_link", "major": "https://drive.google.com/file/d/1ngZxQ_i37eBy_GqFnOTFGT4kTvFQw4_r/view?usp=sharing"}, {"name": "광주여자대학교", "region": "광주광역시", "iphakcheo": "https://ipsi.kwu.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/1BBZyM-r5a4nXv7KMq8MJocRICY5ZnecE/view?usp=sharing", "hakjong": null, "major": "https://ipsi.kwu.ac.kr/mod/page/view.do?MID=IPSI_P08010101"}, {"name": "경희대학교", "region": "서울특별시", "iphakcheo": "https://iphak.khu.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1CAPd1wdWASpV43vflAPyRI8Sn1jGpL38/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1AaRT4O9x6qWU2-hOS521x34d4kTNEhC_/view?usp=drive_link", "major": "https://iphak.khu.ac.kr/submenu.do?menuurl=k%2bqZC0HTrql005wmLhNoXA%3d%3d&"}, {"name": "인하대학교", "region": "인천광역시", "iphakcheo": "https://admission.inha.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/1y04rTi_5IAGKh9BhS5CU0x8P9eyGaCP2/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Fq4dF1zMzkD8AKU2m2BeKN_fxnVpuUGm/view?usp=drive_link", "major": "https://drive.google.com/file/d/1hdjlDX5VF6AXVh01jo-JYg6eyo69jhfA/view?usp=drive_link"}, {"name": "경동대학교", "region": "강원특별자치도", "iphakcheo": "https://www.kduniv.ac.kr/iphak/Main.do", "plan28": "https://drive.google.com/file/d/1ucyvjLJV96G5EH-8QiuXamAntb035cDH/view?usp=drive_link", "hakjong": null, "major": "https://www.kduniv.ac.kr/iphak/CMS/DeptIntro/list.do?depart_type=CDE_000012&cd=1&mCode=MN053"}, {"name": "고려대학교(서울)", "region": "서울특별시", "iphakcheo": "https://oku.korea.ac.kr/oku/index.do", "plan28": "https://drive.google.com/file/d/1TOmZZO3bm4PysC6XCyFs5uQ155IrJ4yb/view?usp=drive_link", "hakjong": "https://youtu.be/DsBw_Y8eM_w?si=V8Zmnrdx17PKGIvs", "major": "https://oku.korea.ac.kr/oku/cms/FR_CON/index.do?MENU_ID=820"}, {"name": "상지대학교", "region": "강원특별자치도", "iphakcheo": "https://go.sangji.ac.kr/go/index.do", "plan28": "https://drive.google.com/file/d/1BP2dQjkVZT4kw3OqDEqlluPI80YiJ17x/view?usp=drive_link", "hakjong": "https://www.sangji.ac.kr/prog/bbsArticle/BBSMSTR_000000007085/view.do?nttId=B000000290364Wn4uE1z", "major": "https://drive.google.com/file/d/1ANy-QuHz-oFIpSaELfVKpHHCOWrrXxe9/view?usp=drive_link"}, {"name": "동신대학교", "region": "전라남도", "iphakcheo": "https://ipsi.dsu.ac.kr/ipsi/?ref=aHR0cHM6Ly9zZWFyY2gubmF2ZXIuY29tL3NlYXJjaC5uYXZlcj9zbT13aGxfbmh0JnF1ZXJ5PSVFQiU4RiU5OSVFQyU4QiVBMCVFQiU4QyU4MCVFRCU5NSU5OSVFQSVCNSU5MCslRUMlOUUlODUlRUQlOTUlOTklRUMlQjIlOTg%3D", "plan28": "https://drive.google.com/file/d/1LWDcpwaQhRRpTmEFOZBGypbeR6oDe3J0/view?usp=drive_link", "hakjong": null, "major": "https://www.dsu.ac.kr/info/"}, {"name": "남부대학교", "region": "광주광역시", "iphakcheo": "https://ipsi.nambu.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/1R28PZzU9uCcuFn7EOT0KHv-R1yGXq9s4/view?usp=sharing", "hakjong": null, "major": "https://ipsi.nambu.ac.kr/content/view.do?menuCd=ipsi005004"}, {"name": "연세대학교(미래)", "region": "강원특별자치도", "iphakcheo": "https://admission.yonsei.ac.kr/mirae/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1pdMSrOjvYuzF45oSE3tnGTqQSdkMHd7k/view?usp=drive_link", "hakjong": null, "major": "https://admission.yonsei.ac.kr/mirae/admission/html/campus/major.asp"}, {"name": "목포가톨릭대학", "region": "전라남도", "iphakcheo": "https://www.mcu.ac.kr/ipsi/", "plan28": "https://drive.google.com/file/d/1uVcS3C_dnTih8chF6R52fUntjx7WmhcQ/view?usp=sharing", "hakjong": null, "major": null}, {"name": "광운대학교", "region": "서울특별시", "iphakcheo": "https://iphak.kw.ac.kr/main.php", "plan28": "https://drive.google.com/file/d/1O_9Twicm08GDOOUV8F0El9ULKqGdIfc3/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1JKeQsvZC_xj9kvgUVI82ov5Frb8108Y_/view?usp=drive_link", "major": "https://drive.google.com/file/d/1DdneXSX_pkZWkbftNe74Tf024Ja5TciR/view?usp=drive_link"}, {"name": "송원대학교", "region": "광주광역시", "iphakcheo": "https://iphak.songwon.ac.kr/", "plan28": "https://drive.google.com/file/d/15YrT6kWeNJVMdFLf-WQrYc9WFnNzS7KG/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "경성대학교", "region": "부산광역시", "iphakcheo": "http://ipsi.ks.ac.kr/kor/Main.do", "plan28": "https://drive.google.com/file/d/1nXq2v6sem6RMJRJMI4-ZvoXvrpDPPMKu/view?usp=drive_link", "hakjong": null, "major": "https://kscms.ks.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN075"}, {"name": "춘천교육대학교", "region": "강원특별자치도", "iphakcheo": "https://enter.cnue.ac.kr/enter/index.do", "plan28": "https://drive.google.com/file/d/1q0oVnMHP4Ut409wy1T1kCursvxbT9mBh/view?usp=drive_link", "hakjong": null, "major": "https://enter.cnue.ac.kr/enter/intro/intensified08.do"}, {"name": "국민대학교", "region": "서울특별시", "iphakcheo": "https://admission.kookmin.ac.kr/main.php", "plan28": "https://drive.google.com/file/d/1JBR1xgAwhzFCWxs7GHjMongVdf2EkCfi/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1BeXusxJzApCzTY4amCk9KZvxjdOeyoc-/view?usp=drive_link", "major": "https://www.kookmin.ac.kr/comm/menu/user/9c61b37c77c0897a4e49f02d7c8cdc78/content/index.do"}, {"name": "세한대학교", "region": "전라남도", "iphakcheo": "https://apply.sehan.ac.kr/apply/", "plan28": "https://drive.google.com/file/d/1sgsD3mcmG0cOL2KC3v7S70MuUp_lBIpA/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1ezPjybbkbsd7xiZfbdhBvRnd_tutFdJG/view?usp=drive_linkk"}, {"name": "전남대학교", "region": "광주광역시", "iphakcheo": "https://admission.jnu.ac.kr/indexMain.aspx", "plan28": "https://drive.google.com/file/d/1DPeCaEwzBkRkK57uvLAmEi1LunL4haw9/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1FY5RMfZukB-ypvgV8uunaMwIGjWXdp3o/view?usp=drive_link", "major": null}, {"name": "고신대학교", "region": "부산광역시", "iphakcheo": "https://home.kosin.ac.kr/enter/", "plan28": "https://drive.google.com/file/d/1zr1iUNRYDbFYUflc7Co8N3Y2mbgu5zKv/view?usp=sharing", "hakjong": "https://www.kosin.ac.kr/dream/index.php?pCode=MN7000130", "major": "https://www.kosin.ac.kr/2025dptguide/main/index.php?svc=tch"}, {"name": "덕성여자대학교", "region": "서울특별시", "iphakcheo": "https://enter.duksung.ac.kr/main.php", "plan28": "https://drive.google.com/file/d/11GpJylyv21b4BrmzdKtIkWO2Wunsriz-/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1qVtBAG0B2FtlOtfFttZ0oHD8XWDW7Igg/view?usp=drive_link", "major": "https://www.duksung.ac.kr/univ/majorMap.do"}, {"name": "영산선학대학교", "region": "전라남도", "iphakcheo": "https://youngsan.ac.kr/bbs/content.php?co_id=2_1_1", "plan28": "https://drive.google.com/file/d/1UgoqhHUpfC7R1N8Sj2-nDAxYc0fLbBJ8/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "국립부경대학교", "region": "부산광역시", "iphakcheo": "https://iphak.pknu.ac.kr/pknu/index.htm", "plan28": "https://drive.google.com/file/d/1eh6qfnMdqhJMTApl45rS9aDG7vFG6sP0/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1wQvM5H0kmtF6zW7EpCPtcvZup-m4Fruh/view?usp=sharing", "major": "https://iphak.pknu.ac.kr/pknu/univ_info/depart_info.htm"}, {"name": "가천대학교", "region": "경기도", "iphakcheo": "https://admission.gachon.ac.kr/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1xgs8EWmn-Y-Je3v-qLSc7p7gxXK9csVH/view?usp=sharing", "hakjong": null, "major": "https://www.gachon.ac.kr/kor/911/subview.do"}, {"name": "한라대학교", "region": "강원특별자치도", "iphakcheo": "https://ipsi.halla.ac.kr/main/main.php", "plan28": "https://drive.google.com/file/d/1q-AjVh2azxGt1B4tm3bxgtPsSBoqAYsQ/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.halla.ac.kr/about/about02.php?sub=2"}, {"name": "조선대학교", "region": "광주광역시", "iphakcheo": "https://i.chosun.ac.kr/main", "plan28": "https://drive.google.com/file/d/1klnRImua7MjjckyM4P6d9Mog9ovbQLf9/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1WXnIgxYo3z60KemZ76lzqQD6fuWAJnTT/view?usp=drive_link"}, {"name": "국립한국해양대", "region": "부산광역시", "iphakcheo": "https://www.kmou.ac.kr/ipsi/main.do", "plan28": "https://drive.google.com/file/d/1z2XBuUxcDTLvfq3FNEHPVCTxv9jTCgbF/view?usp=sharing", "hakjong": null, "major": "https://www.kmou.ac.kr/ipsi/cm/cntnts/cntntsView.do?mi=4911&cntntsId=7683"}, {"name": "동국대학교(서울)", "region": "서울특별시", "iphakcheo": "https://ipsi.dongguk.edu/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1qUirqu3hymuMQHMMaha08iN3ft-axaVG/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1TrJHHbxXdLhA_dXnhCpAWbvZOSsNsLKP/view?usp=drive_link", "major": "https://drive.google.com/file/d/1D0-b--9QyjitYLKJn3ZMdwFL27j1bYRX/view?usp=drive_link"}, {"name": "가톨릭대학교", "region": "경기도", "iphakcheo": "https://ipsi.catholic.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1OPSyLU5pkrhSvODb5Q5hIQwd6y_2cHV8/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1xnmyfXbmbq2eTRpbH0B-y5c02OSdk4Za/view?usp=drive_link", "major": "https://ipsi.catholic.ac.kr/submenu.do?menuurl=PhxW6o7uK2chIyJVY7KlCw%3D%3D&categoryid=1"}, {"name": "한림대학교", "region": "강원특별자치도", "iphakcheo": "https://admission.hallym.ac.kr/admission/index.do", "plan28": "https://drive.google.com/file/d/1wlrT7uoPxfnN-pourA9NXMC7sJB2QnDO/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1ZCV62-XpfelVU6bTFf_RWpQVUvsm6Cn7/view?usp=drive_link"}, {"name": "초당대학교", "region": "전라남도", "iphakcheo": "https://admission.cdu.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/10kmwvWCoTr98TnhAYbqytD3WPeAM6dg5/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "호남대학교", "region": "광주광역시", "iphakcheo": "https://enter.honam.ac.kr/", "plan28": "https://drive.google.com/file/d/1Fw2ZTlD3jOZlkWuDP80AGuKSu4rFQQuI/view?usp=sharing", "hakjong": null, "major": "https://www.honam.ac.kr/SocBusCollege"}, {"name": "동덕여자대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.dongduk.ac.kr/ipsi/main/index.do", "plan28": "https://drive.google.com/file/d/1G3mqneHzxn3VeAGtb8HOjhKuJRtzj6i1/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1uKVpBwCOLl48lXINxXkNAYcnNw6D36xc/view?usp=drive_link", "major": "https://www.dongduk.ac.kr/www/contents/about-liberal.do?gotoMenuNo="}, {"name": "호남신학대학교", "region": "광주광역시", "iphakcheo": "https://ipsi.htus.ac.kr/", "plan28": "https://drive.google.com/file/d/1Tspw_PNHBAdgckeYxqSNp4n7YTNVfCNA/view?usp=drive_link", "hakjong": null, "major": "https://www2.htus.ac.kr/contents.php?mc=178"}, {"name": "강남대학교", "region": "경기도", "iphakcheo": "https://admission.kangnam.ac.kr/main.htm", "plan28": "https://drive.google.com/file/d/1KKop6bSdmVZE7h28W_xjirlz4ioAvU-a/view?usp=sharing", "hakjong": null, "major": "https://web.kangnam.ac.kr/menu/9bff9ab75286a0ab29b9aa0eaf71ba95.do"}, {"name": "동명대학교", "region": "부산광역시", "iphakcheo": "https://www.tu.ac.kr/iphak/index.do", "plan28": "https://drive.google.com/file/d/1wiJaVOiImKnNm3J2zcMcF0vz_zWm8xhc/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1TzTnDJ5vVV4ZQzGkkGGC3ZiOEcaV18xX/view?usp=drive_link", "major": "https://drive.google.com/file/d/1f0Vls07xAIf-yvaX9-u78NUgGq5mmV2H/view?usp=drive_link"}, {"name": "명지대학교(서울)", "region": "서울특별시", "iphakcheo": "https://iphak.mju.ac.kr/main/index.php", "plan28": "https://drive.google.com/file/d/1FpHY1T4qxqjr4fH9u60OEhfmnNlW_vN6/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/18gWRWnWl1H2dytU0DiJdjnq9vjgu0DIs/view?usp=drive_link", "major": "https://iphak.mju.ac.kr/pages/?p=9&b=B_1_1&bn=29001&m=read&cate="}, {"name": "경기대학교", "region": "경기도", "iphakcheo": "https://enter.kyonggi.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/12P5swe9XXgOqJYicvVAsPwRb-qb58_NG/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/101MeTmKT8HF98-cDrPxqA2BY_i5djjz5/view?usp=drive_link", "major": "https://drive.google.com/file/d/1fG5oVnsiLNoMiZGTn696qnFm-tMHSZ3G/view?usp=drive_link"}, {"name": "동서대학교", "region": "부산광역시", "iphakcheo": "https://ipsi.dongseo.ac.kr/ipsi/", "plan28": "https://drive.google.com/file/d/1t0V7YUfv81YGdKPo3hTuxyANQ2uoEEkN/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1higbUn7p3Zxq9DVGV65UDfw0K7hBxq56/view?usp=drive_link", "major": null}, {"name": "가톨릭꽃동네대학", "region": "충청북도", "iphakcheo": "https://www.kkot.ac.kr/ipsi/main/view", "plan28": "https://drive.google.com/file/d/1wChWoavKfkaoMpGb8e_zUlBEG_1LBDvl/view?usp=sharing", "hakjong": null, "major": "https://www.kkot.ac.kr/ipsi/contents/view?contentsNo=93&menuLevel=2&menuNo=127"}, {"name": "단국대학교(죽전)", "region": "경기도", "iphakcheo": "https://ipsi.dankook.ac.kr/jukjeon/main.html", "plan28": "https://drive.google.com/file/d/1gcy4xhfhuSLGjZE7r097Q_DMAbWI_CVq/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1nwp6ybQOy-ujNuW5fVd1DLNo3Dpdx8jx/view?usp=drive_link", "major": "https://ipsi.dankook.ac.kr/jukjeon/doumi/subject.html?campus=J"}, {"name": "삼육대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.syu.ac.kr/2016_syu/main/main.asp", "plan28": "https://drive.google.com/file/d/1DEBZLhk4Wf-WfjBe_DeF3WLr-ovnNO7h/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/11_7zmSw5x63xUHI-GZNrDQgWfU6LOQrS/view?usp=drive_link", "major": "https://www.syu.ac.kr/admissions-education/college/theological-college/"}, {"name": "건양대학교", "region": "충청남도", "iphakcheo": "https://ipsi.konyang.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/19UOsRUdW3Ix2wzoIW1ehH1MIvK65r2z5/view?usp=drive_link", "hakjong": null, "major": "https://www.konyang.ac.kr/html/ipsi/roadmap.jsp"}, {"name": "동아대학교", "region": "부산광역시", "iphakcheo": "https://ent.donga.ac.kr/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/17hz8W2MAbDV7KYYZnPK1ZPyC6qXigyBd/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1sY4tk0QRBVUjhqx7GYuMkFBL1SI484gd/view?usp=sharing", "major": "https://about.donga.ac.kr/about/Main.do"}, {"name": "건국대학교(글로컬)", "region": "충청북도", "iphakcheo": "https://enter.kku.ac.kr/intro/", "plan28": "https://drive.google.com/file/d/1UZZSN3rM5vJSqJk0BBoZopwlFeeIJ7li/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1G4dqTOxAHFGjWpef2AOyczp3r3T2wQ8B/view?usp=drive_link"}, {"name": "공주교육대학교", "region": "충청남도", "iphakcheo": "https://www.gjue.ac.kr/html/ipsi/index.html", "plan28": "https://drive.google.com/file/d/1Ddf6mb6FHZLff6WzCTIF_UC_JNQ-CZi6/view?usp=sharing", "hakjong": null, "major": "https://www.gjue.ac.kr/kor/23/DEPT0102/major/view"}, {"name": "상명대학교(서울)", "region": "서울특별시", "iphakcheo": "https://admission.smu.ac.kr/_seoul/main.html", "plan28": "https://drive.google.com/file/d/1-fsaAmI2q4Cip16TdjN5hV3mGzBYk-pO/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/19Fa_tcnm7kb0LkKpdRZpKEg0UNb52HXl/view?usp=drive_link", "major": "https://drive.google.com/file/d/19Fa_tcnm7kb0LkKpdRZpKEg0UNb52HXl/view?usp=drive_link"}, {"name": "대진대학교", "region": "경기도", "iphakcheo": "https://admission.daejin.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1kYCtVn-vyma0mbU5IhsgEeuL-Z4M5nis/view?usp=drive_link", "hakjong": "https://dylanlianxi1.notion.site/Dj-WebZine-23aaf8ce8dd4808296dbf3f483cb7a93", "major": "https://dylanlianxi1.notion.site/Dj-WebZine-23aaf8ce8dd4808296dbf3f483cb7a93"}, {"name": "경운대학교", "region": "경상북도", "iphakcheo": "https://www.ikw.ac.kr/ipsi/main.tc", "plan28": "https://drive.google.com/file/d/1SfC3K-FGpSW1xgjg8zY2iW16341SV_YI/view?usp=drive_link", "hakjong": "https://www.ikw.ac.kr/ipsi/page/2411/1610.tc?protocol=http", "major": "https://www.ikw.ac.kr/tabBoard/view.tc?mn=5444&pageSeq=4506&tabBoardSeq=45&paramIdx=11"}, {"name": "동의대학교", "region": "부산광역시", "iphakcheo": "https://ipsi.deu.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1uiG-0XugpZvk8iCvnDK0FDdWdXGsOY9u/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.deu.ac.kr/universityDetail.do"}, {"name": "국립한국교통대", "region": "충청북도", "iphakcheo": "https://www.ut.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/15N-fWImlBTTF9ARD08isNBipOYfm-WCs/view?usp=sharing", "hakjong": "https://www.ut.ac.kr/ipsi/sub04_02.do", "major": "https://drive.google.com/file/d/1N2f-QF32FoDUNqyMbw60fivC_UU7WaTV/view?usp=sharing"}, {"name": "국립공주대학교", "region": "충청남도", "iphakcheo": "https://ipsi.kongju.ac.kr/kor", "plan28": "https://drive.google.com/file/d/1SU_LKufXToBLntjT_g1O8aKoIjqRGX0g/view?usp=sharing", "hakjong": "https://ipsi.kongju.ac.kr/kor/contents/3", "major": "https://drive.google.com/file/d/1DrNRFCkaOfuPaNQueK_UPmdExlQCSX7z/view?usp=sharing"}, {"name": "부산가톨릭대학", "region": "부산광역시", "iphakcheo": "https://ipsi.cup.ac.kr/ipsi/main.do", "plan28": "https://drive.google.com/file/d/1XMTTBil1gpP4OL0DVrKpLlE02ONHY2MM/view?usp=sharing", "hakjong": null, "major": null}, {"name": "서강대학교", "region": "서울특별시", "iphakcheo": "https://admission.sogang.ac.kr/enter/html/main/index.asp#firstPage", "plan28": "https://drive.google.com/file/d/1dSjBtuQZ2GrKasB3dmYuIwAPr_Kj1_G-/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1UOtod8yodNYv-f4IVWKQQCL5hT09BLke/view?usp=drive_link", "major": "https://drive.google.com/file/d/1UOtod8yodNYv-f4IVWKQQCL5hT09BLke/view?usp=drive_link"}, {"name": "루터대학교", "region": "경기도", "iphakcheo": "http://ltu-admission.ac.kr/index_.html", "plan28": "https://drive.google.com/file/d/10x4BPgX-Ts2Webmv3XSaOqY_zjaB4ekD/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "경일대학교", "region": "경상북도", "iphakcheo": "https://ibsi.kiu.ac.kr/admission/index.htm", "plan28": "https://drive.google.com/file/d/1QNpVTBDn-zttwJgzxf3DwFErGSlhesr5/view?usp=drive_link", "hakjong": null, "major": "https://ibsi.kiu.ac.kr/admission/sub.htm?nav_code=ips1688350163"}, {"name": "국립금오공과대", "region": "경상북도", "iphakcheo": "https://iphak.kumoh.ac.kr/ipsi/index.do", "plan28": null, "hakjong": "https://iphak.kumoh.ac.kr/ipsi/sub0301.do", "major": "https://iphak.kumoh.ac.kr/ko/sub02_01_01.do"}, {"name": "부산교육대학교", "region": "부산광역시", "iphakcheo": "https://enter.bnue.ac.kr/home/main", "plan28": "https://drive.google.com/file/d/10fCyHaTmNxcR9_AGlQYviuIfum1HICLr/view?usp=drive_link", "hakjong": null, "major": "https://www.bnue.ac.kr/content/university01_01"}, {"name": "명지대학교(용인)", "region": "경기도", "iphakcheo": "https://iphak.mju.ac.kr/main/index.php", "plan28": "https://drive.google.com/file/d/1FpHY1T4qxqjr4fH9u60OEhfmnNlW_vN6/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/18gWRWnWl1H2dytU0DiJdjnq9vjgu0DIs/view?usp=drive_link", "major": "https://iphak.mju.ac.kr/pages/?p=9&b=B_1_1&bn=29001&m=read&cate="}, {"name": "서경대학교", "region": "서울특별시", "iphakcheo": "https://go.skuniv.ac.kr/#main", "plan28": "https://drive.google.com/file/d/1WdIDV7X-AFI8dcStbcgWANCkTO1VIVJM/view?usp=drive_link", "hakjong": null, "major": "https://www.skuniv.ac.kr/college-of-humanities-and-social-science"}, {"name": "극동대학교", "region": "충청북도", "iphakcheo": "https://ipsi.kdu.ac.kr/ipsi/main.do", "plan28": "https://drive.google.com/file/d/1mJA1afuql9n8rtOsbdYPFi0DARPtV9sd/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "금강대학교", "region": "충청남도", "iphakcheo": "https://www.ggu.ac.kr/matriculation", "plan28": "https://drive.google.com/file/d/1phAIQ1XqaISJU3gU4u4byrMHrGLfOH1C/view?usp=sharing", "hakjong": null, "major": "https://ggu.ac.kr/sub04010101"}, {"name": "국립경국대학교", "region": "경상북도", "iphakcheo": "https://ipsi.andong.ac.kr/new/admission/index.htm", "plan28": "https://drive.google.com/file/d/1e4hE_T2i_e-96nvwkaQ7S0VyJsn6jgnE/view?usp=sharing", "hakjong": null, "major": "https://drive.google.com/file/d/1ukltEHU9t3oUp6YT9qEmQuzAOVRVJQqn/view?usp=sharing"}, {"name": "서울과학기술대", "region": "서울특별시", "iphakcheo": "https://admission.seoultech.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/1PuzYlVLc1gDGvLO3UcA_glLynKZm73u6/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1wWLfNo3GeGXbWbn7XH0HS_KqRk3Cshv6/view?usp=drive_link", "major": "https://drive.google.com/file/d/10f71HZWlob0KN-DLf8xeu8wqx3QC25b8/view?usp=drive_link"}, {"name": "서울신학대학교", "region": "경기도", "iphakcheo": "https://ipsi.stu.ac.kr/", "plan28": "https://drive.google.com/file/d/1HxluuAwbi7qJMDZuOveah_hQ8XI1mhB-/view?usp=drive_link", "hakjong": "https://ipsi.stu.ac.kr/CmsHome/susi_06.eznic", "major": "https://stu.ac.kr/CmsHome/stu03_03_01_01.eznic"}, {"name": "나사렛대학교", "region": "충청남도", "iphakcheo": "https://cms.kornu.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/151ZV2ceiba5UfJhnxvg_ZuPrzcUGiu0p/view?usp=sharing", "hakjong": null, "major": "https://ipsi.kornu.ac.kr/ipsi/3155/subview.do"}, {"name": "부산대학교", "region": "부산광역시", "iphakcheo": "https://go.pusan.ac.kr/college_2016/main/main.asp", "plan28": "https://drive.google.com/file/d/1t4VyOpT4gywm33DOAO-VnDO_SfoULFlp/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/15JMPu4yAjh_A_DToyDafY29oc4wh73LR/view?usp=drive_link", "major": "https://drive.google.com/file/d/1iUyiMT9-sJ6ZNeQorXhyQYtpPRLm2XhD/view?usp=drive_link"}, {"name": "서원대학교", "region": "충청북도", "iphakcheo": "https://www.seowon.ac.kr/iphak/index.do", "plan28": "https://drive.google.com/file/d/18AGVGisFxxeGTr995PTaZtkFvXFxnJv4/view?usp=drive_link", "hakjong": null, "major": "https://www.seowon.ac.kr/iphak/1147/subview.do"}, {"name": "부산외국어대학", "region": "부산광역시", "iphakcheo": "https://enter.bufs.ac.kr/", "plan28": "https://drive.google.com/file/d/1nNmy8BvAFaCL7kditWjjByzManb0dkf2/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/15jNDmHFILyzOTWYJZc1E4FmlRBLtLJqF/view?usp=drive_link", "major": "https://www.bufs.ac.kr/bbs/board.php?bo_table=university_2025"}, {"name": "서울교육대학교", "region": "서울특별시", "iphakcheo": "https://admission.snue.ac.kr/admission/main.do", "plan28": "https://drive.google.com/file/d/1Pg1LyrKgbLSuafKBZRXHsuF2etAK0cji/view?usp=drive_link", "hakjong": "https://www.youtube.com/watch?v=hhkWFi0v_sg", "major": "https://admission.snue.ac.kr/snue/cm/cntnts/cntntsView.do?mi=3006&cntntsId=3000"}, {"name": "서울장신대학교", "region": "경기도", "iphakcheo": "https://www.sjs.ac.kr/admission/main/index.php", "plan28": "https://drive.google.com/file/d/1kAqfTqgEOIQmtgsbyU-Xeeg8J7gjzvP6/view?usp=drive_link", "hakjong": null, "major": "https://www.sjs.ac.kr/ht_ml/w_02ed/2010.php"}, {"name": "김천대학교", "region": "경상북도", "iphakcheo": "https://ibhak.gimcheon.ac.kr/", "plan28": "https://drive.google.com/file/d/1mYI4s3cNcP6ODnVaejPTAZu6LCOG4GFY/view?usp=sharing", "hakjong": null, "major": "https://ibhak.gimcheon.ac.kr/site/ibhak/html/sub6/0601.html"}, {"name": "세명대학교", "region": "충청북도", "iphakcheo": "https://ipsi.semyung.ac.kr/", "plan28": "https://drive.google.com/file/d/1od0KAVDM6V6qxOJlVYbmXV_AE9bOpLod/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1TvvQJMHY4IwDHU3k2rHSxqZqC6tbLJ5n/view?usp=drive_link", "major": "https://drive.google.com/file/d/1soVeFxDWUeq3KRr2iI5tH6paZZhWbWKF/view?usp=drive_link"}, {"name": "남서울대학교", "region": "충청남도", "iphakcheo": "https://www.namseoul.net/main.do", "plan28": "https://drive.google.com/file/d/1NyfpN-p9zqOv3ZuJlQXWOlTsWFg-3SRy/view?usp=sharing", "hakjong": null, "major": "https://www.namseoul.net/submenu.do?menuurl=CPXivKsqPciRonxE%2biKYuQ%3d%3d&"}, {"name": "서울기독대학교", "region": "서울특별시", "iphakcheo": "https://admission.scu.ac.kr/main", "plan28": null, "hakjong": null, "major": "https://admission.scu.ac.kr/academics/human-services/theology?year=2023"}, {"name": "단국대학교(천안)", "region": "충청남도", "iphakcheo": "https://ipsi.dankook.ac.kr/cheonan/main.html", "plan28": "https://drive.google.com/file/d/1gcy4xhfhuSLGjZE7r097Q_DMAbWI_CVq/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1nwp6ybQOy-ujNuW5fVd1DLNo3Dpdx8jx/view?usp=drive_link", "major": "https://ipsi.dankook.ac.kr/jukjeon/doumi/subject.html?campus=J"}, {"name": "대구가톨릭대학", "region": "경상북도", "iphakcheo": "https://ibsi.cu.ac.kr/kor.do", "plan28": "https://drive.google.com/file/d/1LbU36Ifu5NLzcQsIvrUzLj7CaAowyGek/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1A5LMR2Whqavw2w8Mmhl6GFeObT_4JBFl/view?usp=drive_link", "major": "https://drive.google.com/file/d/1AyZO5CZUAfuBCPl1Dzjf6mp2Qt37yU_b/view?usp=drive_link"}, {"name": "성결대학교", "region": "경기도", "iphakcheo": "https://www.sungkyul.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/1e_ePefgwON26U7CgSpGf-oOJu-49XH5z/view?usp=drive_link", "hakjong": null, "major": "https://www.sungkyul.ac.kr/skukr/487/subview.do"}, {"name": "유원대학교", "region": "충청북도", "iphakcheo": "https://ipsi.u1.ac.kr/html/ipsi/index.html", "plan28": "https://drive.google.com/file/d/1VXAVB8Qr2s9hjctDNhElELsLUmmxp8IL/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "신라대학교", "region": "부산광역시", "iphakcheo": "https://ipsi.silla.ac.kr/ipsi/?pCode=main", "plan28": "https://drive.google.com/file/d/1_RH6fazHvZSCcmoUIt_duuhQe3WUDFtu/view?usp=drive_link", "hakjong": "https://ipsi.silla.ac.kr/ipsi/index.php?pCode=officer", "major": "https://ipsi.silla.ac.kr/ipsi/index.php?pCode=fly1"}, {"name": "수원가톨릭대학", "region": "경기도", "iphakcheo": "https://www.suwoncatholic.ac.kr/page/05_enter/enter_01.php", "plan28": "https://drive.google.com/file/d/1xTCVH6hukYtjSS8K7xaPD34NtkZoPhR4/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "대전가톨릭대학", "region": "충청남도", "iphakcheo": "https://www.dcatholic.ac.kr/univ/s2/college.php", "plan28": "https://drive.google.com/file/d/1Ousczgd8WF_biEvURYInv-W7WcGriU0M/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "서울대학교", "region": "서울특별시", "iphakcheo": "https://admission.snu.ac.kr/index.html", "plan28": "https://drive.google.com/file/d/1rR-cQPXGFjwtusR5bdfnwi5SHSegTpQs/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1MN1sMYrcmorhhCTc55vwyDo1I8F52P9S/view?usp=drive_link", "major": "https://snuarori.snu.ac.kr/campus-life/majors?sc=y"}, {"name": "중원대학교", "region": "충청북도", "iphakcheo": "http://ipsi.jwu.ac.kr/site/siteView.jwu", "plan28": "https://drive.google.com/file/d/1zS5IqVb1ClKYbHSspIgzDhJxewruZnb-/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1zS5IqVb1ClKYbHSspIgzDhJxewruZnb-/view?usp=sharing", "major": "http://www.jwu.ac.kr/site/siteView.jwu?categoryId=D2_12&depth=2"}, {"name": "대구대학교", "region": "경상북도", "iphakcheo": "https://ipsi.daegu.ac.kr/kor", "plan28": "https://drive.google.com/file/d/1c-YiD9dIfRNtw-G3gmcFDbhrVeU0lMna/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1KPvI_SXBnUMV0cUjcMxYzjB4wBeqMhMh/view?usp=drive_link", "major": "https://drive.google.com/file/d/13tEr0PgCALb4vEBGNjgdY5-xkpeUPzR6/view?usp=drive_link"}, {"name": "영산대학교", "region": "부산광역시", "iphakcheo": "https://ipsi.ysu.ac.kr/ipsi/Main.do", "plan28": "https://drive.google.com/file/d/1z42cXwfV9Vwe-B6dYLi0faZ84GNwPT2H/view?usp=drive_link", "hakjong": null, "major": "https://www.ysu.ac.kr/kor/CMS/DeptIntro/intro.do?mCode=MN389"}, {"name": "서울시립대학교", "region": "서울특별시", "iphakcheo": "https://admission.uos.ac.kr/admissionNew/main.do", "plan28": "https://drive.google.com/file/d/1t8tw-bJLE6YA39rm1ARSHQYIgE5AfKFL/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1FlWrx0cKVqSeKU65Pd_KxBOt10GpAcBP/view?usp=drive_link", "major": "https://drive.google.com/file/d/1fP2N-U-dx1i86aqthjsj_EbWOjfqSCzE/view?usp=drive_link"}, {"name": "청주교육대학교", "region": "충청북도", "iphakcheo": "https://www.cje.ac.kr/ipsi/", "plan28": "https://drive.google.com/file/d/1z5Srpgo920LoPAR7G3OoIpVRd_BuYfsX/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1NFCs8crovp94vbHyuKZcU-hMDagMgCxV/view?usp=drive_link", "major": null}, {"name": "대구예술대학교", "region": "경상북도", "iphakcheo": "https://ipsi.dgau.ac.kr/", "plan28": "https://drive.google.com/file/d/1iESzYCmrbRKUlU68vhmwlUfXsATGl2iz/view?usp=drive_link", "hakjong": null, "major": "https://www.dgau.ac.kr/content/3210"}, {"name": "수원대학교", "region": "경기도", "iphakcheo": "https://ipsi.suwon.ac.kr/", "plan28": "https://drive.google.com/file/d/1UIKty1Oma4P54HRayW97TIi6d1FZNM8W/view?usp=drive_link", "hakjong": null, "major": "https://www.suwon.ac.kr/index.html?menuno=670"}, {"name": "백석대학교", "region": "충청남도", "iphakcheo": "https://ipsi.bu.ac.kr/main#firstPage", "plan28": "https://drive.google.com/file/d/1OUDuI-PytDlBqQkUSF-FRuZt6bibFUWY/view?usp=sharing", "hakjong": null, "major": "https://www.bu.ac.kr/web/4419/subview.do"}, {"name": "서울여자대학교", "region": "서울특별시", "iphakcheo": "https://admission.swu.ac.kr/main.php", "plan28": "https://drive.google.com/file/d/12ytaihYYpSR0yom7vWZmGAtERG9KNJgB/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Tr9drvqgNae8IViL7Bs4vo87tRBEk2fr/view?usp=drive_link", "major": "http://www.swu.ac.kr/www/liberall_1.html"}, {"name": "대구한의대학교", "region": "경상북도", "iphakcheo": "https://www.dhu.ac.kr/admission/", "plan28": "https://drive.google.com/file/d/1EtA7zF6LVfKKuPNZ3hFsjg5Iv_7hQu8K/view?usp=drive_link", "hakjong": null, "major": "https://www.dhu.ac.kr/admission/sub.htm?nav_code=ibs1636526859"}, {"name": "상명대학교(천안)", "region": "충청남도", "iphakcheo": "https://admission.smu.ac.kr/_cheonan/main.html", "plan28": "https://drive.google.com/file/d/1WBRktCnsYFd08awBF-JuxPwtn1fGok9P/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/19Fa_tcnm7kb0LkKpdRZpKEg0UNb52HXl/view?usp=drive_link", "major": "https://drive.google.com/file/d/19Fa_tcnm7kb0LkKpdRZpKEg0UNb52HXl/view?usp=drive_link"}, {"name": "신한대학교", "region": "경기도", "iphakcheo": "https://ipsi.shinhan.ac.kr/sjmain.do", "plan28": "https://drive.google.com/file/d/1sfG_2siYDm5W-KS5rkD7r3W4eibxu6os/view?usp=drive_link", "hakjong": null, "major": "https://www.shinhan.ac.kr/kr/6036/subview.do"}, {"name": "청주대학교", "region": "충청북도", "iphakcheo": "https://www.cju.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/1ODT3XcLVCUbD1v02vqlUimo4fKEGdln1/view?usp=sharing", "hakjong": null, "major": "https://www.cju.ac.kr/ipsi/contents.do?key=848&"}, {"name": "서울한영대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.shyu.ac.kr/fro_end/html/main/", "plan28": "https://drive.google.com/file/d/1iWKPSxr7iBQvEUew4JC4-aTBPDW3CVM3/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.shyu.ac.kr/fro_end/html/dep_06/6000.php"}, {"name": "아신대학교", "region": "경기도", "iphakcheo": "https://www.acts.ac.kr/admission/design/index.asp", "plan28": null, "hakjong": null, "major": "https://www.acts.ac.kr/design/contents10.asp?code=111121&left=school2_2"}, {"name": "충북대학교", "region": "충청북도", "iphakcheo": "https://ipsi.chungbuk.ac.kr/kor.do", "plan28": "https://drive.google.com/file/d/1fSRHswXs2k3EcHWD_70wCK_nkdhOzXAT/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Ea93wS0IX1xykR4LoSUCxhWVvfioev6S/view?usp=drive_link", "major": "https://www.cbnu.ac.kr/www/contents.do?key=391"}, {"name": "선문대학교", "region": "충청남도", "iphakcheo": "https://ilove.sunmoon.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1w5i89XwgPAeYbNrd8hxbGa9TE5wKK0Vk/view?usp=drive_link", "hakjong": null, "major": "https://ilove.sunmoon.ac.kr/resources/webzine/2026_2/index.html"}, {"name": "울산대학교", "region": "울산광역시", "iphakcheo": "https://www.ulsan.ac.kr/iphak/Main.do", "plan28": "https://drive.google.com/file/d/1TAYrCcwNxDHV3gvRheLlxIaOuA2D9aEb/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1aVJnN0bzehpVib1KjD-NXWSxvXVKuf79/view?usp=drive_link", "major": null}, {"name": "대신대학교", "region": "경상북도", "iphakcheo": "https://www.daeshin.ac.kr/html/02_admission/", "plan28": null, "hakjong": null, "major": "https://www.daeshin.ac.kr/html/03_edu/01.php"}, {"name": "한국교원대학교", "region": "충청북도", "iphakcheo": "https://www.knue.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/1D9CCdiHnd3NPzNTeezm-CWdUH30e3OAe/view?usp=drive_link", "hakjong": null, "major": "https://www.knue.ac.kr/www/contents.do?key=1620"}, {"name": "동국대학교(WISE)", "region": "경상북도", "iphakcheo": "https://ipsi.dongguk.ac.kr/main", "plan28": "https://drive.google.com/file/d/1tG_0bw5DX73eD2C2Blvj9NMmuacqHRVu/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1nRrc0Fp86st2lrnw5pZ-M_hqemG7kd5Q/view?usp=drive_link", "major": "https://wise.dongguk.ac.kr/page/761"}, {"name": "성공회대학교", "region": "서울특별시", "iphakcheo": "https://enter.skhu.ac.kr/enter/index.do", "plan28": "https://drive.google.com/file/d/1y7NSrBxWfHTZpuUquFh9KMK0jC7Vq_eB/view?usp=drive_link", "hakjong": null, "major": "https://enter.skhu.ac.kr/skhu/4736/subview.do"}, {"name": "아주대학교", "region": "경기도", "iphakcheo": "https://www.iajou.ac.kr/main/", "plan28": "https://drive.google.com/file/d/1WwiBgBR-HZ2o4JyRujf03hvIQDQvwBrd/view?usp=drive_link", "hakjong": null, "major": "https://www.ajou.ac.kr/kr/admission/list01.do#714"}, {"name": "순천향대학교", "region": "충청남도", "iphakcheo": "https://ipsi.sch.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/11e9Zym_MdrO0m4pr3ioL4NsBbh3ALRck/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1rliKafHFYo45HuzzIj8q2p69VluiABoQ/view?usp=drive_link"}, {"name": "성균관대학교", "region": "서울특별시", "iphakcheo": "https://admission.skku.edu/admission/html/main/main.html", "plan28": "https://drive.google.com/file/d/1nkpFG64KVKHuHEwound1SwGAOHK8E7iC/view?usp=drive_link", "hakjong": null, "major": "https://ibook.skku.edu/Viewer/2026kingo_summer"}, {"name": "안양대학교", "region": "경기도", "iphakcheo": "https://enter.anyang.ac.kr/main", "plan28": "https://drive.google.com/file/d/1epjmkQAHWpVfOD4_fnWNJVYa5H-tDqN0/view?usp=drive_link", "hakjong": "https://enter.anyang.ac.kr/10000016", "major": "https://www.anyang.ac.kr/main/university/college-of-humanities.do"}, {"name": "중부대학교", "region": "충청남도", "iphakcheo": "https://www.joongbu.ac.kr/index.es?sid=a6", "plan28": "https://drive.google.com/file/d/1ANsGAX00O-0eMsZ14-Hr7LI5WWjJFYMH/view?usp=drive_link", "hakjong": null, "major": "https://www.joongbu.ac.kr/menu.es?mid=a60708010100"}, {"name": "동양대학교", "region": "경상북도", "iphakcheo": "https://ipsi.dyu.ac.kr/", "plan28": "https://drive.google.com/file/d/1fmJJ9nu6ajx940iB6m2XzkVbAsqJKFqV/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.dyu.ac.kr/department-information/department/"}, {"name": "성신여자대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.sungshin.ac.kr/main.htm", "plan28": "https://drive.google.com/file/d/1R89Cq1epHCrs_ESLc1MJYoJeMq6PZFAX/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1CVBUpwRev_vEZkH1THTO_NdLP0RdioUp/view?usp=drive_link", "major": "https://drive.google.com/file/d/1tUrP_Qf4iPee8A1s_rCSIO_scx8Mbidq/view?usp=drive_link"}, {"name": "제주국제대학교", "region": "제주특별자치도", "iphakcheo": "https://apply.jeju.ac.kr/", "plan28": "https://drive.google.com/file/d/1EkXiQ3CAeibxIefnjQcDFrhLCFWM4cPD/view?usp=drive_link", "hakjong": null, "major": "https://apply.jeju.ac.kr/admission/introduce/dpintroduction/admissions_dp/dp_police.htm"}, {"name": "용인대학교", "region": "경기도", "iphakcheo": "https://ipsi.yongin.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/1jGkhTx2xdaiJQYd5SXMTT2otTduvSZvU/view?usp=drive_link", "hakjong": null, "major": "https://www.yongin.ac.kr/cmn/wvtex/nibr/colDept/COL_DEPT_00000000001/colDeptMain.do#"}, {"name": "청운대학교", "region": "충청남도", "iphakcheo": "https://enter.chungwoon.ac.kr/enter/index.do", "plan28": "https://drive.google.com/file/d/1EXlWI2au7rLwMh96O8UAOufr0ze0NTgP/view?usp=sharing", "hakjong": null, "major": "https://enter.chungwoon.ac.kr/enter/contents.do?key=6788"}, {"name": "신경주대학교", "region": "경상북도", "iphakcheo": "https://entrance-sgu.tistory.com/", "plan28": "https://drive.google.com/file/d/132GETELI9pJM-F-wB3qUaPX2l95i0aCT/view?usp=drive_link", "hakjong": null, "major": "https://sgu.ac.kr/ko/academics/tourism-management.php"}, {"name": "국립한밭대학교", "region": "대전광역시", "iphakcheo": "https://www.hanbat.ac.kr/admission/", "plan28": "https://drive.google.com/file/d/1hkBvSqD6ufZQNVyclZX5Lh1HnPEP3vbk/view?usp=sharing", "hakjong": null, "major": "https://www.hanbat.ac.kr/kor/sub03_01.do"}, {"name": "한국기술교육대", "region": "충청남도", "iphakcheo": "https://ipsi.koreatech.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1AdJ585m6oHytiSFKpMoYmNZH4nQvOAxY/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1O6QqSQx_1GY_6ZzpLs3PKH1-5XC3XZf8/view?usp=drive_link", "major": "https://www.koreatech.ac.kr/menu.es?mid=a10201000000"}, {"name": "세종대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.sejong.ac.kr/", "plan28": "https://drive.google.com/file/d/1axqOGP5Pr-ndcsGVMgnkaiHcP4zgIWvx/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1gepvSMrEB4nJ6tNa0-kFildtH0je6Omb/view?usp=drive_link", "major": "https://www.sejong.ac.kr/kor/college/academics.do"}, {"name": "을지대학교", "region": "경기도", "iphakcheo": "https://admission.eulji.ac.kr/?menuno=2683", "plan28": "https://drive.google.com/file/d/1XpOLLQ4zjlNS2gGqmxZ9mYIFJAzV3WUy/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "영남대학교", "region": "경상북도", "iphakcheo": "https://enter.yu.ac.kr/page/main/index.php", "plan28": "https://drive.google.com/file/d/1FdtJpTqjvEckYjyUCLc5JdX75vjaoYZf/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1cif1G-JB6-dVqqATJJ8TcecFSBo2zotm/view?usp=drive_link", "major": "https://drive.google.com/file/d/1C2e3zji-iAet0WaOkeLWu6jB72EBbC1D/view?usp=drive_link"}, {"name": "제주대학교", "region": "제주특별자치도", "iphakcheo": "https://ibsi.jejunu.ac.kr/?m1=home%25", "plan28": "https://drive.google.com/file/d/1C-raZ6GXpxnwwOhfq0ojVEob8qp5jR1l/view?usp=drive_link", "hakjong": null, "major": "https://www.jejunu.ac.kr/colleges/university.htm"}, {"name": "숙명여자대학교", "region": "서울특별시", "iphakcheo": "https://admission.sookmyung.ac.kr/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/143X6At6c-MOyv5ajU8x2QnH7GJhOOUxO/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/11LMtouV-bylDo44Izqw66SigMGhWrqqd/view?usp=drive_link", "major": "https://drive.google.com/file/d/1wcbKbCfhwVeRyWR760VfpjuVDtWKcJmM/view?usp=drive_link"}, {"name": "중앙대학교(다비치)", "region": "경기도", "iphakcheo": "https://admission.cau.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/14XISIunoVOXTldYdMS3qxdixQ5uoKFaT/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/13jVAQxXIr2Ly7hyQVwd-6I6aCARxzwpc/view?usp=drive_link", "major": "https://www.cau.ac.kr/cms/FR_CON/index.do?MENU_ID=800"}, {"name": "영남신학대학교", "region": "경상북도", "iphakcheo": "https://entra.ytus.ac.kr/", "plan28": "https://drive.google.com/file/d/1PDKcCUV9vQwJa_YSWrG-NN4TbnDJAywm/view?usp=drive_link", "hakjong": null, "major": "https://ytus-competency-assessment.vercel.app/roadmap"}, {"name": "대전대학교", "region": "대전광역시", "iphakcheo": "https://ipsi.dju.ac.kr/enter/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1KOhclYWrwk9zABs0JkBYVUBtCUC8SbOa/view?usp=drive_link", "hakjong": null, "major": "https://www.dju.ac.kr/dju/cm/cntnts/cntntsView.do?mi=1164&cntntsId=1135"}, {"name": "한서대학교", "region": "충청남도", "iphakcheo": "https://helper.hanseo.ac.kr/html/kr/index.html", "plan28": "https://drive.google.com/file/d/1-eVEbX6A6P7oQAX5m5qNvXlAedNAYxtG/view?usp=drive_link", "hakjong": null, "major": "https://www.hanseo.ac.kr/sub/info.do?page=030403&m=030403&s=hs"}, {"name": "중앙승가대학교", "region": "경기도", "iphakcheo": "https://admission.sangha.ac.kr/SANGHA/?ACT=ADMISSION_FRESH&FOR", "plan28": null, "hakjong": null, "major": null}, {"name": "대전신학대학교", "region": "대전광역시", "iphakcheo": "http://ipsi.daejeon.ac.kr/", "plan28": "https://drive.google.com/file/d/1tx1Y42LqVAnLCrLPwjjUkEFtwqu2QNVI/view?usp=drive_link", "hakjong": null, "major": "https://www.daejeon.ac.kr/contents/contents_300.php"}, {"name": "숭실대학교", "region": "서울특별시", "iphakcheo": "https://iphak.ssu.ac.kr/", "plan28": "https://drive.google.com/file/d/1p6dPVvcRZeSlJppUMC57K3ScmNkIBlIh/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1MASxKRcAapKBsWuy3dt_RmSTJmLz3Ho4/view?usp=drive_link", "major": "https://drive.google.com/file/d/13v3jdFr3Z1_MD6HquUlCZ3rTfEk8U6hr/view?usp=drive_link"}, {"name": "호서대학교", "region": "충청남도", "iphakcheo": "https://ipsi.hoseo.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1BgEZiXnPpoOTyb2qe5N_7o7ynqxPPQQ7/view?usp=sharing", "hakjong": null, "major": "https://www.hoseo.ac.kr/Home/Contents.mbz?action=MAPP_2507102676"}, {"name": "위덕대학교", "region": "경상북도", "iphakcheo": "https://ipsi.uu.ac.kr/", "plan28": "https://drive.google.com/file/d/16XOVYjpWiIu7d2wraXA17jgE7OiOEUUD/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "차의과학대학교", "region": "경기도", "iphakcheo": "https://admission.cha.ac.kr/", "plan28": "https://drive.google.com/file/d/1wOzX_AyoiZ4hNb1xaOXkl8-p_Ul1s_kL/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/10LjLl_p1LOcsTOpI4yEu2gxhv5DG5CpD/view?usp=sharing"}, {"name": "포항공과대학교", "region": "경상북도", "iphakcheo": "https://adm-u.postech.ac.kr/", "plan28": "https://drive.google.com/file/d/1pqbc29xOG-eS-i9mprZufQWv1qJ5U7lg/view?usp=drive_link", "hakjong": null, "major": "https://www.postech.ac.kr/kor/education/department.do"}, {"name": "연세대학교(서울)", "region": "서울특별시", "iphakcheo": "https://admission.yonsei.ac.kr/seoul/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1ePkz32fje42DzNnnNQhmWh_-hI9A3XTC/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Cfh-DMeqbu8bej2joq2iTZaNy-UyvWhn/view?usp=sharing", "major": "https://drive.google.com/file/d/1L6dZgoVbL4pmAlZJAKHHp-WUNyVx7clc/view?usp=drive_link"}, {"name": "목원대학교", "region": "대전광역시", "iphakcheo": "https://enter.mokwon.ac.kr/enter/", "plan28": "https://drive.google.com/file/d/1PyYx8rMf8_JtmH7kVJgvBgIq1a7kKue9/view?usp=sharing", "hakjong": "https://www.mokwon.ac.kr/view/html/sub01/0103.html#sub_nav", "major": "https://enter.mokwon.ac.kr/enter/html/sub07/070602.html"}, {"name": "경찰대학", "region": "특수목적대학", "iphakcheo": "https://www.police.ac.kr/police/police/master/387/boardList.do?mdex=police58", "plan28": null, "hakjong": null, "major": null}, {"name": "이화여자대학교", "region": "서울특별시", "iphakcheo": "https://admission.ewha.ac.kr/admission/html/main/intro.asp", "plan28": "https://drive.google.com/file/d/1tZ-ZICvgGrX-1oKAtFA9FMFReRSf-67D/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1UTqZdKNoTenJ4QmKmPhfbamlchmKAibW/view?usp=drive_link", "major": null}, {"name": "칼빈대학교", "region": "경기도", "iphakcheo": "http://www.calvin.ac.kr/iphak/index.do?brd_mgrno=0&menu_no=1075", "plan28": "https://drive.google.com/file/d/18AKkC1XIGNTRUaRrkLlBeoJV3q1kK5Pn/view?usp=drive_link", "hakjong": null, "major": "http://www.calvin.ac.kr/main/contentsInfo.do?menu_no=1093&brd_mgrno=0#;"}, {"name": "배재대학교", "region": "대전광역시", "iphakcheo": "https://enter.pcu.ac.kr/enter", "plan28": "https://drive.google.com/file/d/1OrKy_ZUJULna5l4euSeQhc2Dmv0lzMNI/view?usp=sharing", "hakjong": null, "major": null}, {"name": "한동대학교", "region": "경상북도", "iphakcheo": "https://admissions.handong.edu/", "plan28": "https://drive.google.com/file/d/1a84VotwZoyLgVFs12TZ6b7FAM6DwDRcy/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1kWbh5sc54qn_PIvAa8AyYC9P3wB0Ob8G/view?usp=drive_link", "major": null}, {"name": "공군사관학교", "region": "특수목적대학", "iphakcheo": "https://rokaf.airforce.mil.kr/sites/afaadmission/index.do", "plan28": null, "hakjong": null, "major": null}, {"name": "장로회신학대학", "region": "서울특별시", "iphakcheo": "https://www.puts.ac.kr/ipsi/db/db_admission_v1/", "plan28": "https://drive.google.com/file/d/1tg6beUUtgXonduX_ArfWfwBH7E1ZL6nc/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "국립군산대학교", "region": "전북특별자치도", "iphakcheo": "https://www.kunsan.ac.kr/iphak/index.kunsan", "plan28": "https://drive.google.com/file/d/1MYxaB2iwmTLYvkFNU1UiTj3ek0atXrMg/view?usp=sharing", "hakjong": "https://www.kunsan.ac.kr/iphak/index.kunsan?menuCd=DOM_000001212005000000", "major": "https://drive.google.com/file/d/1kNoTtf-nFgDY294apVXsNISWNC_sdix7/view?usp=sharing"}, {"name": "광주과학기술원", "region": "특수목적대학", "iphakcheo": "https://www.gist.ac.kr/uadm/main.html", "plan28": "https://drive.google.com/file/d/1pfoy4zNuv2jbmjQJFomITFHUHS3TZNlZ/view?usp=sharing", "hakjong": null, "major": null}, {"name": "평택대학교", "region": "경기도", "iphakcheo": "https://entrance.ptu.ac.kr/entrance/index.do", "plan28": "https://drive.google.com/file/d/1EVrcywrjPE7ZdbuKeNh1fA6ireRGl1MV/view?usp=drive_link", "hakjong": null, "major": "https://www.ptu.ac.kr/www/582/subview.do"}, {"name": "우송대학교", "region": "대전광역시", "iphakcheo": "https://ent.wsu.ac.kr/main/index.jsp", "plan28": "https://drive.google.com/file/d/1xoLbfm7c5_mcvgdzPwcHWEMS-Qx16BuW/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/120VJ_rUEddz5wQovoe_ZqIibBpj6TLS0/view?usp=drive_link"}, {"name": "한경국립대학교", "region": "경기도", "iphakcheo": "https://ipsi.hknu.ac.kr/", "plan28": "https://drive.google.com/file/d/1JsYIol94hXIAVfG9-3D09ck8CaAO_BqK/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1W2cl7PG8sqAYiuL5JIMvftlZ4Wouk77I/view?usp=drive_link"}, {"name": "국군간호사관학교", "region": "특수목적대학", "iphakcheo": "https://tapply.tonc.net/kafna/", "plan28": null, "hakjong": "https://tapply.tonc.net/kafna/?doc=bbs/content.php&co_id=epro", "major": "https://tapply.tonc.net/kafna/ebook_2026/pr/"}, {"name": "중앙대학교(서울)", "region": "서울특별시", "iphakcheo": "https://admission.cau.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/14XISIunoVOXTldYdMS3qxdixQ5uoKFaT/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/13jVAQxXIr2Ly7hyQVwd-6I6aCARxzwpc/view?usp=drive_link", "major": "https://www.cau.ac.kr/cms/FR_CON/index.do?MENU_ID=800"}, {"name": "충남대학교", "region": "대전광역시", "iphakcheo": "https://ipsi.cnu.ac.kr/html/uadm/", "plan28": "https://drive.google.com/file/d/1gL-aSxq5KUyX1ALkUw-8G9sThlinVpJQ/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1VPVj700_5sELqq1fL9-JCtFUzD-vDLVS/view?usp=drive_link", "major": "https://drive.google.com/file/d/1kX4q-8AW2tEKGXG2hYBgoYCL1Jv_0m1N/view?usp=sharing"}, {"name": "예수대학교", "region": "전북특별자치도", "iphakcheo": "https://www.jesus.ac.kr/enter/index.php", "plan28": "https://drive.google.com/file/d/1tWHTey-JMqisauH6z6x3_6uxuzqzp97v/view?usp=drive_link", "hakjong": null, "major": "https://www.jesus.ac.kr/main/?menu=69"}, {"name": "한국공학대학교", "region": "경기도", "iphakcheo": "https://iphak.tukorea.ac.kr/main.htm", "plan28": "https://drive.google.com/file/d/1pVKIZLAx7MhWo0cHOtDwZTBD8xQ_uHVb/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1W4w3kQ8XTTwQIv8AlRcAtNSHLvsdDGIz/view?usp=drive_link", "major": "https://www.tukorea.ac.kr/tukorea/3475/subview.do"}, {"name": "한국침례신학대", "region": "대전광역시", "iphakcheo": "https://ipsi.kbtus.ac.kr/ipsi/Main.do", "plan28": "https://drive.google.com/file/d/1h3lXV9fttFreev4D_bA_f02ZeJTA2y_8/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "예원예술대학교", "region": "전북특별자치도", "iphakcheo": "https://admission.yewon.ac.kr/main/", "plan28": "https://drive.google.com/file/d/1FDhwnfpxLqEeDaoSKlrtIp62L8LbM-cW/view?usp=drive_link", "hakjong": null, "major": "https://www.yewon.ac.kr/main/?menu=76"}, {"name": "대구경북과기원", "region": "특수목적대학", "iphakcheo": "https://www.dgist.ac.kr/adm/", "plan28": "https://drive.google.com/file/d/1fHO1g90gNxXGNtWrOWhw7h3qIEDowhKr/view?usp=drive_link", "hakjong": "https://www.dgist.ac.kr/prog/mtcltnData/adm/sub04_05/view.do", "major": "https://www.dgist.ac.kr/college/sub01_01_01.do"}, {"name": "총신대학교", "region": "서울특별시", "iphakcheo": "https://admission.csu.ac.kr/", "plan28": "https://drive.google.com/file/d/1FaOxvUN57YaUruF6nMHFIB1SDLZrhc9J/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "가야대학교", "region": "경상남도", "iphakcheo": "https://ipsi.kaya.ac.kr/Home/Main.mbz", "plan28": "https://drive.google.com/file/d/1_dnHo8av55ql-w68qBnKeEdJa500Nm2A/view?usp=drive_link", "hakjong": null, "major": "https://www.kaya.ac.kr/Home/Contents.mbz?action=MAPP_0000000039"}, {"name": "한국외국어대(글로벌)", "region": "경기도", "iphakcheo": "https://adms.hufs.ac.kr/index.do", "plan28": null, "hakjong": null, "major": null}, {"name": "추계예술대학교", "region": "서울특별시", "iphakcheo": "https://enter.chugye.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1vdI5VeuhM4zuG2DDq9LLL6FxJmB7Y1Bj/view?usp=drive_link", "hakjong": null, "major": "https://www.chugye.ac.kr/mbs/university/subview.jsp?id=university_030107010100"}, {"name": "울산과학기술원", "region": "특수목적대학", "iphakcheo": "https://adm-u.unist.ac.kr/", "plan28": "https://drive.google.com/file/d/1nkCgdHcjH0AjluwF2OcS-Jl7ICiZnwfY/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "한남대학교", "region": "대전광역시", "iphakcheo": "https://ibsi.hannam.ac.kr/adms5/main/index.asp", "plan28": "https://drive.google.com/file/d/1SY09SYoXpe3FMmz5ORWV1M5qpDvlHzfZ/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "우석대학교", "region": "전북특별자치도", "iphakcheo": "https://enter.woosuk.ac.kr/main/", "plan28": "https://drive.google.com/file/d/1fPV-b5x-n0BSVaR2wr9HldFWUMREOOOq/view?usp=drive_link", "hakjong": null, "major": "https://www.woosuk.ac.kr/main/?menu=79"}, {"name": "경남대학교", "region": "경상남도", "iphakcheo": "https://ipsi.kyungnam.ac.kr/sites/ipsi/index.do#close", "plan28": "https://drive.google.com/file/d/13FKKkR-8Yq73frPj8xCBtM2nVuxfun2o/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.kyungnam.ac.kr/ipsi/7829/subview.do"}, {"name": "한국성서대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.bible.ac.kr/", "plan28": "https://drive.google.com/file/d/1pOSqOzHt1T4RbERo148LBD64lHh13_1F/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.bible.ac.kr/department/major.aspx#1"}, {"name": "한국항공대학교", "region": "경기도", "iphakcheo": "https://ibhak.kau.ac.kr/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1lWHHm3Tp4mGXBNV_vw8ooDBqblCSA-c9/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "경상국립대학교", "region": "경상남도", "iphakcheo": "https://www.gnu.ac.kr/new/main.do", "plan28": "https://drive.google.com/file/d/1wyBRDvcZ-ZFNbUNcRLySfQjSCSz029kB/view?usp=drive_link", "hakjong": null, "major": "https://www.gnu.ac.kr/main/cm/cntnts/cntntsView.do?mi=18626&cntntsId=8282"}, {"name": "원광대학교", "region": "전북특별자치도", "iphakcheo": "https://ipsi.wku.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1bYA-c1D08XALTvayTORbNe4cXDlJQZXN/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "육군사관학교", "region": "특수목적대학", "iphakcheo": "https://www.kma.ac.kr:461/kma/2100/subview.do", "plan28": null, "hakjong": null, "major": null}, {"name": "한국외국어대(서울)", "region": "서울특별시", "iphakcheo": "https://adms.hufs.ac.kr/index.do", "plan28": "https://drive.google.com/file/d/1hxUyqm-1RAMDGV4ycN7oE0aLtGaziO1X/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Y7axvqYOrnsz8QBofVENlOzW_7FFnI60/view?usp=drive_link", "major": "https://drive.google.com/file/d/1UCg9AYLKTd-cK4wHPxfR4yMPtnQ-g8cB/view?usp=drive_link"}, {"name": "국립창원대학교", "region": "경상남도", "iphakcheo": "https://www.changwon.ac.kr/ipsi/main.do", "plan28": "https://drive.google.com/file/d/1bwmksPsoS2jRrOAArujvSuFDnSDb2AfL/view?usp=sharing", "hakjong": null, "major": "https://drive.google.com/file/d/1bshrlN0OrQc09d8BOxSE7COh4ZjhT9yH/view?usp=sharing"}, {"name": "한국과학기술원", "region": "특수목적대학", "iphakcheo": "https://admission.kaist.ac.kr/undergraduate", "plan28": "https://drive.google.com/file/d/1uYsOB5lw8jaCoB1ZlocudpiEVHgcwP62/view?usp=drive_link", "hakjong": null, "major": "https://drive.google.com/file/d/1I9fLiXJtA3dGDyGzZcD-1SMDwzqWa0XZ/view?usp=drive_link"}, {"name": "한세대학교", "region": "경기도", "iphakcheo": "https://ipsi.hansei.ac.kr/sites/ipsi/index.do", "plan28": "https://drive.google.com/file/d/1PFCsb5RrCw98XAjUvPJejVxJb1we4MFm/view?usp=drive_link", "hakjong": null, "major": "https://ipsi.hansei.ac.kr/kor/486/subview.do"}, {"name": "전북대학교", "region": "전북특별자치도", "iphakcheo": "https://enter.jbnu.ac.kr/main.do", "plan28": "https://drive.google.com/file/d/1uRqYEnYiSVvUSDNJcV9ywwdRr9BfMo13/view?usp=drive_link", "hakjong": null, "major": "https://enter.jbnu.ac.kr/submenu.do?menuurl=89BGs%2bk748ajyySWoWlQPw%3d%3d&"}, {"name": "한국체육대학교", "region": "서울특별시", "iphakcheo": "https://ipsi.knsu.ac.kr/ipsi/index.do", "plan28": "https://drive.google.com/file/d/1Jqm6Lghp3dWwhiEnKMRMOcmCs8vHvJPr/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "전주교육대학교", "region": "전북특별자치도", "iphakcheo": "https://www.jnue.kr/portal/enter/main/main.do", "plan28": null, "hakjong": null, "major": "https://www.jnue.kr/portal/enter/contents/contents_view.do?menuId=M0010000100010000"}, {"name": "부산장신대학교", "region": "경상남도", "iphakcheo": "https://ipsi.bpu.ac.kr/", "plan28": "https://drive.google.com/file/d/1pBNfXeNsbDwcRFTqIcCKKbkpVOOE0b3j/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "한국에너지공대", "region": "특수목적대학", "iphakcheo": "https://admission.kentech.ac.kr/submenu.do?menuurl=JBfuklRhjE%2bxe4VU91%2fWeA%3d%3d&&siteName=ipsi&lang=kor", "plan28": "https://drive.google.com/file/d/18l9rVHx_Lv1aPShA1nyNm6GKbHPQlY-j/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "고려대학교(세종)", "region": "세종특별자치시", "iphakcheo": "https://oku.korea.ac.kr/sejong/index.do", "plan28": "https://drive.google.com/file/d/1TGvn6oTVzVKHfIUmhCnQplCAybAJV0l1/view?usp=drive_link", "hakjong": null, "major": "https://oku.korea.ac.kr/sejong/cms/FR_CON/index.do?MENU_ID=930"}, {"name": "한신대학교", "region": "경기도", "iphakcheo": "https://ent.hs.ac.kr/ipsi/main/main.asp", "plan28": "https://drive.google.com/file/d/1etaSqllCcTyjQMCZe_9BGV67TN1jq-eg/view?usp=sharing", "hakjong": null, "major": "https://portal.hs.ac.kr/kor/12323/subview.do"}, {"name": "한양대학교(ERICA)", "region": "경기도", "iphakcheo": "https://goerica.hanyang.ac.kr/admission/html/main/main.asp", "plan28": "https://drive.google.com/file/d/1PynCQxIy_0qJCo4R6F_wIGEvA8Xb2eI1/view?usp=sharing", "hakjong": "https://drive.google.com/file/d/1o4bp6LMUKHJ_i2g8ogyym56Pqzxq4el8/view?usp=drive_link", "major": "https://drive.google.com/file/d/16rSFiGxM9ZjiiHWK0c3NpliX4GK19uiR/view?usp=drive_link"}, {"name": "홍익대학교(세종)", "region": "세종특별자치시", "iphakcheo": "https://admission.hongik.ac.kr/main", "plan28": "https://drive.google.com/file/d/1PkJylLR34V3anc-Bl1aNbvIMMK-uzYE9/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Lu5FzGVA8aZGETYEH0GmgYLGzA87G27D/view?usp=drive_link", "major": "https://www.hongik.ac.kr/kr/education/intro-university.do"}, {"name": "한국예술종합학교", "region": "특수목적대학", "iphakcheo": "https://www.karts.ac.kr/usr/gfa/guideline.do?fileUsage=GUIDELINE_COLLEGE", "plan28": null, "hakjong": null, "major": "https://www.karts.ac.kr/main/index.do?menuId=210104000000"}, {"name": "한성대학교", "region": "서울특별시", "iphakcheo": "https://enter.hansung.ac.kr/?m1=home", "plan28": "https://drive.google.com/file/d/1_s4Xf_J5cZYTOHRXju6zsBsdT3PQTB5K/view?usp=drive_link", "hakjong": "https://enter.hansung.ac.kr/?m1=menu02%25&m2=sub00%25", "major": "https://www.hansung.ac.kr/hansung/6081/subview.do"}, {"name": "전주대학교", "region": "전북특별자치도", "iphakcheo": "https://www.jj.ac.kr/iphak/index.do", "plan28": "https://drive.google.com/file/d/1mXWLYMZb0aHLCaJuhUQZ9mWs8O1ohWt-/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1THPFxCQI_gdChans68tiK6mPZejnylfM/view?usp=drive_link", "major": "https://iphak.jj.ac.kr/iphak/exploration/humanity.do"}, {"name": "인제대학교", "region": "경상남도", "iphakcheo": "https://iphak.inje.ac.kr/intro.asp", "plan28": "https://drive.google.com/file/d/1jU6LWUhxg-gBD_oYF7qyv16nC4BtBX_4/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "한양대학교(서울)", "region": "서울특별시", "iphakcheo": "https://go.hanyang.ac.kr/gate.do", "plan28": "https://drive.google.com/file/d/1ks8hkyy2LP0_j6zUQYAH-nU2GXzKzFfE/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1dI9gajcACkZlzrB2IRxK20NEfrxjccBc/view?usp=drive_link", "major": "https://drive.google.com/file/d/1qtKK39H-Ig32GiiTNpyLDMqOoMXPKr16/view?usp=drive_link"}, {"name": "한일장신대학교", "region": "전북특별자치도", "iphakcheo": "https://www.hanil.ac.kr/portal/default/main/main.do", "plan28": null, "hakjong": null, "major": "https://www.hanil.ac.kr/portal/default/contents/contents_view.do?menuId=M0001000100010001"}, {"name": "진주교육대학교", "region": "경상남도", "iphakcheo": "https://www.cue.ac.kr/enter/Main.do", "plan28": "https://drive.google.com/file/d/1crWtTXKRO1RcIQ0wL0ft0S2KtBXTpcrv/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/10DUWsQbNwsqP10POHdQQo9IrhXpDJWos/view?usp=sharing", "major": null}, {"name": "한국전통문화대", "region": "특수목적대학", "iphakcheo": "https://www.knuh.ac.kr/admission/main.do", "plan28": "https://drive.google.com/file/d/1wSRKfv3US7BF0WE19lABQz7bI06f2fQ4/view?usp=drive_link", "hakjong": null, "major": null}, {"name": "협성대학교", "region": "경기도", "iphakcheo": "https://iphak.uhs.ac.kr/main.do", "plan28": null, "hakjong": null, "major": "https://iphak.uhs.ac.kr/resources/pdf/2026_uhs/index.html"}, {"name": "화성의과학대학", "region": "경기도", "iphakcheo": "https://www.hsmu.ac.kr/admission/main/index.do", "plan28": "https://drive.google.com/file/d/1JyjWARvywDwu0gNZKpsAQ5gyCWR4MBDY/view?usp=drive_link", "hakjong": null, "major": "https://www.hsmu.ac.kr/web/contents/HSMU20201000.do"}, {"name": "홍익대학교(서울)", "region": "서울특별시", "iphakcheo": "https://admission.hongik.ac.kr/main", "plan28": "https://drive.google.com/file/d/1PkJylLR34V3anc-Bl1aNbvIMMK-uzYE9/view?usp=drive_link", "hakjong": "https://drive.google.com/file/d/1Lu5FzGVA8aZGETYEH0GmgYLGzA87G27D/view?usp=drive_link", "major": "https://www.hongik.ac.kr/kr/education/intro-university.do"}, {"name": "태재대학교", "region": "세종특별자치시", "iphakcheo": "https://admission.taejae.ac.kr/korean-application-index", "plan28": null, "hakjong": null, "major": null}, {"name": "호원대학교", "region": "전북특별자치도", "iphakcheo": "https://www.howon.ac.kr/web/_admission/", "plan28": "https://drive.google.com/file/d/14b1nHNcdwA6GpM5wsNJFv2IdYPnph9xF/view?usp=sharing", "hakjong": null, "major": "https://www.howon.ac.kr/web/_part/"}, {"name": "창신대학교", "region": "경상남도", "iphakcheo": "https://admission.cs.ac.kr/main.php", "plan28": null, "hakjong": null, "major": "https://drive.google.com/file/d/1JAxDfTFmv3Pn5N4sk8eMi4MixGGMtc7u/view?usp=sharing"}, {"name": "해군사관학교", "region": "특수목적대학", "iphakcheo": "https://www.navy.ac.kr:4443/sites/iphak/index.do", "plan28": null, "hakjong": null, "major": "https://www.navy.ac.kr:4443/navyac/378/subview.do"}];
+
+// Region order
+const REGION_ORDER = [
+  '서울특별시','인천광역시','경기도',
+  '강원특별자치도','충청북도','충청남도','대전광역시','세종특별자치시',
+  '전라남도','전북특별자치도','광주광역시',
+  '경상북도','경상남도','대구광역시','부산광역시','울산광역시',
+  '제주특별자치도','특수목적대학'
+];
+
+let currentFilter = 'all';
+let currentRegion = '';
+let currentSearch = '';
+
+// Populate region select
+const regions = [...new Set(UNIVS.map(u => u.region))].sort((a,b) => {
+  const ia = REGION_ORDER.indexOf(a), ib = REGION_ORDER.indexOf(b);
+  if(ia===-1&&ib===-1) return a.localeCompare(b,'ko');
+  if(ia===-1) return 1; if(ib===-1) return -1;
+  return ia-ib;
+});
+const sel = document.getElementById('regionSelect');
+regions.forEach(r => {
+  const opt = document.createElement('option');
+  opt.value = r; opt.textContent = r;
+  sel.appendChild(opt);
+});
+
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = filter;
+  render();
+}
+
+function resetAll() {
+  document.getElementById('searchInput').value = '';
+  document.getElementById('regionSelect').value = '';
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector('[data-filter="all"]').classList.add('active');
+  currentFilter = 'all'; currentRegion = ''; currentSearch = '';
+  render();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  currentSearch = e.target.value.trim();
+  render();
+});
+document.getElementById('regionSelect').addEventListener('change', e => {
+  currentRegion = e.target.value;
+  render();
+});
+
+function makeBtn(url, text, cls, icon) {
+  if(!url) return '';
+  return `<a class="link-btn ${cls}" href="${url}" target="_blank" rel="noopener">${icon} ${text}</a>`;
+}
+
+function render() {
+  const q = currentSearch.toLowerCase().replace(/\s/g,'');
+  const filtered = UNIVS.filter(u => {
+    const nameNorm = u.name.toLowerCase().replace(/\s/g,'');
+    const matchSearch = !currentSearch || nameNorm.includes(q);
+    const matchRegion = !currentRegion || u.region === currentRegion;
+    const matchFilter = currentFilter === 'all'
+      || (currentFilter === 'plan28' && u.plan28)
+      || (currentFilter === 'hakjong' && u.hakjong)
+      || (currentFilter === 'major' && u.major);
+    return matchSearch && matchRegion && matchFilter;
+  });
+
+  document.getElementById('resultCount').textContent = filtered.length;
+
+  const main = document.getElementById('mainContent');
+  const noRes = document.getElementById('noResults');
+
+  if(filtered.length === 0) {
+    main.innerHTML = ''; noRes.style.display='block'; return;
+  }
+  noRes.style.display = 'none';
+
+  // Group by region
+  const grouped = {};
+  const regionOrder = currentRegion ? [currentRegion] : REGION_ORDER;
+  filtered.forEach(u => {
+    if(!grouped[u.region]) grouped[u.region] = [];
+    grouped[u.region].push(u);
+  });
+
+  // Sort regions
+  const sortedRegions = Object.keys(grouped).sort((a,b) => {
+    const ia = REGION_ORDER.indexOf(a), ib = REGION_ORDER.indexOf(b);
+    if(ia===-1&&ib===-1) return a.localeCompare(b,'ko');
+    if(ia===-1) return 1; if(ib===-1) return -1;
+    return ia-ib;
+  });
+
+  let html = '';
+  sortedRegions.forEach(region => {
+    const univs = grouped[region].sort((a,b) => a.name.localeCompare(b.name,'ko'));
+    html += `<div class="region-group">
+      <div class="region-header">
+        <span class="region-name">📍 ${region}</span>
+        <span class="region-count">${univs.length}개</span>
+      </div>
+      <div class="univ-grid">`;
+
+    univs.forEach(u => {
+      const iphakBtn = u.iphakcheo
+        ? `<a class="link-btn btn-iphak" href="${u.iphakcheo}" target="_blank" rel="noopener">🏛 입학처</a>`
+        : '';
+      const planBtn = u.plan28
+        ? `<a class="link-btn btn-plan28" href="${u.plan28}" target="_blank" rel="noopener">📄 2028 시행계획</a>`
+        : '';
+      const hakjongBtn = u.hakjong
+        ? `<a class="link-btn btn-hakjong" href="${u.hakjong}" target="_blank" rel="noopener">📋 학종 안내</a>`
+        : '';
+      const majorBtn = u.major
+        ? `<a class="link-btn btn-major" href="${u.major}" target="_blank" rel="noopener">🎓 전공 안내</a>`
+        : '';
+
+      html += `<div class="univ-card">
+        <div class="univ-name-row">
+          <span class="univ-name">${u.name}</span>
+        </div>
+        <div class="btn-row">
+          ${iphakBtn}${planBtn}${hakjongBtn}${majorBtn}
+          ${(!iphakBtn&&!planBtn&&!hakjongBtn&&!majorBtn)?'<span class="no-link">링크 정보 없음</span>':''}
+        </div>
+      </div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  main.innerHTML = html;
+}
+
+// Initial render
+render();
+</script>
+</body>
+</html>
